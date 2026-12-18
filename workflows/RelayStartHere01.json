@@ -1,0 +1,639 @@
+{
+  "id": "RelayStartHere01",
+  "name": "Relay • START HERE | Gmail to onboarding review",
+  "nodes": [
+    {
+      "id": "b5925d11-15c9-46a7-a2a0-dfa3f750e6fb",
+      "name": "Compare two requests",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "1409bde6-71e6-47e5-a921-bf7dd5a97002",
+      "name": "Find the test draft",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        205,
+        -130
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "getAll",
+        "returnAll": false,
+        "limit": 2,
+        "simple": true,
+        "filters": {
+          "q": "in:drafts subject:\"Relay Sandbox ACME m02 241227\""
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "d76b6626-c955-4ec7-9840-141091e871cd",
+      "name": "Only the agreed sample",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        420,
+        -130
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "aadab215-cb4c-4565-a99f-807387aa1cb2",
+              "leftValue": "={{ $input.all().length === 1 && $json.Subject === \"Relay Sandbox ACME m02 241227\" && $json.snippet.trim() === \"Correction for onboarding, we have 27 employees. Please confirm today.\" }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "17d60e6e-7a69-4620-8ab9-10d8e022fbea",
+      "name": "Original plus correction",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        635,
+        -130
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "702a63d2-0bc2-4dc8-978d-f9e949bd013c",
+              "name": "events",
+              "value": "={{ [{id:\"m01\",body:\"We have 24 employees. Can you start onboarding?\"}, {id:\"m01\",body:\"We have 24 employees. Can you start onboarding?\"}, {id:\"m02\",body:$json.snippet.trim()}] }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "fe052606-c6c6-4e91-8aad-3932ced362fd",
+      "name": "Separate events",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        855,
+        -130
+      ],
+      "parameters": {
+        "fieldToSplitOut": "events",
+        "options": {}
+      }
+    },
+    {
+      "id": "aa1ac813-9186-41c9-879c-2f9544edb681",
+      "name": "Remove repeats",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        1070,
+        -130
+      ],
+      "parameters": {
+        "operation": "removeDuplicateInputItems",
+        "compare": "selectedFields",
+        "fieldsToCompare": "id",
+        "options": {}
+      }
+    },
+    {
+      "id": "cc84e010-7f0d-4c6b-8429-c824e314fb1b",
+      "name": "Read intent locally",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1285,
+        -130
+      ],
+      "parameters": {
+        "url": "http://127.0.0.1:5693/v1/classify",
+        "method": "POST",
+        "options": {
+          "timeout": 20000,
+          "batching": {
+            "batch": {
+              "batchSize": 2,
+              "batchInterval": 120
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({text:$json.body}) }}"
+      }
+    },
+    {
+      "id": "a86b223b-35a1-45de-a1aa-5e1c4c57fd17",
+      "name": "Read tracker from Sheets",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        435,
+        175
+      ],
+      "parameters": {
+        "url": "https://sheets.googleapis.com/v4/spreadsheets/PASTE_SHEET_ID/values/Clients!A2:C2",
+        "method": "GET",
+        "options": {
+          "timeout": 20000
+        },
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2"
+      }
+    },
+    {
+      "id": "b96bb30a-9696-47fc-b583-d83a9f925ffd",
+      "name": "Check ACME record",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        850,
+        175
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "92d274eb-d4d1-4b9e-9d49-b866d84f99ac",
+              "name": "client",
+              "value": "={{ $json.values[0][1] }}",
+              "type": "string"
+            },
+            {
+              "id": "8a6cb888-fc0d-4657-a0c2-2426b4b393d1",
+              "name": "tracker",
+              "value": "={{ Number($json.values[0][2]) }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "79011d3d-5ffc-43ad-931d-a57bf035b357",
+      "name": "Attach tracker",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1510,
+        15
+      ],
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      }
+    },
+    {
+      "id": "5e8e1594-fa5b-4680-b602-eb3fad339a76",
+      "name": "Counts match?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1720,
+        15
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e78a1f6d-a55c-486d-ad3f-e96191ba62e2",
+              "leftValue": "={{ $json.client === \"ACME\" && $json.category === \"onboarding\" && $json.count > 0 && !$json.ambiguous_count && $json.count === $json.tracker }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "6359084d-3325-4edc-9616-75c9c4daf8b1",
+      "name": "Ready for intake",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1960,
+        -130
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9e7ec4df-9f64-4235-acc1-0155946defe8",
+              "name": "case_id",
+              "value": "={{ $('Remove repeats').item.json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "896a793d-7686-4bb2-8ea6-a29c0900c542",
+              "name": "client",
+              "value": "={{ $json.client }}",
+              "type": "string"
+            },
+            {
+              "id": "eb27e992-2e9c-4eef-832d-3f6966481523",
+              "name": "reported",
+              "value": "={{ $json.count }}",
+              "type": "number"
+            },
+            {
+              "id": "6f897d75-0ce3-492c-aa7a-ab2e5e2b361a",
+              "name": "tracker",
+              "value": "={{ $json.tracker }}",
+              "type": "number"
+            },
+            {
+              "id": "ad9394ec-d9f0-4261-819e-d2490cda7cf4",
+              "name": "status",
+              "value": "READY",
+              "type": "string"
+            },
+            {
+              "id": "55020631-361d-4671-ba0f-85011b7deced",
+              "name": "owner",
+              "value": "Onboarding",
+              "type": "string"
+            },
+            {
+              "id": "47ac68b2-c0e4-434c-b8f3-3a9ca462a679",
+              "name": "next",
+              "value": "Review the intake checklist.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "4e3211c5-c109-4a84-a346-38b448abe6ad",
+      "name": "Hold for review",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1960,
+        175
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "707e6dff-8518-4722-bff6-a1f5313c4f28",
+              "name": "case_id",
+              "value": "={{ $('Remove repeats').item.json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "03719099-97aa-4051-9dc0-e4577ab14b11",
+              "name": "client",
+              "value": "={{ $json.client }}",
+              "type": "string"
+            },
+            {
+              "id": "92444852-3d3e-48c4-8d35-17bfe8634ad2",
+              "name": "reported",
+              "value": "={{ $json.count }}",
+              "type": "number"
+            },
+            {
+              "id": "3435c692-bd79-42c1-adae-3d02b8ca2314",
+              "name": "tracker",
+              "value": "={{ $json.tracker }}",
+              "type": "number"
+            },
+            {
+              "id": "2266e8b5-94ac-4eaa-9ec6-00353fc349c3",
+              "name": "status",
+              "value": "HOLD",
+              "type": "string"
+            },
+            {
+              "id": "985f0c0b-19d7-489a-87b2-4c6e83a0ede3",
+              "name": "owner",
+              "value": "Operations",
+              "type": "string"
+            },
+            {
+              "id": "35c6e40f-e838-4e24-8705-47c892023f63",
+              "name": "next",
+              "value": "Confirm the headcount. Keep the tracker unchanged.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ebd62099-8a5e-4125-beb6-c5bcb4054e6f",
+      "name": "Combine decisions",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        2185,
+        15
+      ],
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 2
+      }
+    },
+    {
+      "id": "5e8359ea-9bf0-4213-8fa9-4fa0428b530d",
+      "name": "Download case log",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        2400,
+        15
+      ],
+      "parameters": {
+        "operation": "csv",
+        "binaryPropertyName": "data",
+        "options": {
+          "fileName": "relay-decisions.csv",
+          "headerRow": true
+        }
+      }
+    },
+    {
+      "id": "bb18443b-222b-4126-84e9-ae5518b5431f",
+      "name": "Read 15",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        145,
+        -350
+      ],
+      "parameters": {
+        "content": "## 01    Inbox\nRead one synthetic Gmail draft. Apply an exact content check. The original event is replayed once to test deduplication.",
+        "width": 845,
+        "height": 135,
+        "color": 4
+      }
+    },
+    {
+      "id": "516f2cee-30cf-42d2-839d-777ea54a06a0",
+      "name": "Read 16",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1030,
+        -350
+      ],
+      "parameters": {
+        "content": "## 02    Local AI\nMiniLM reads two unique requests on the laptop. The second branch supplies the approved headcount.",
+        "width": 675,
+        "height": 135,
+        "color": 5
+      }
+    },
+    {
+      "id": "79746897-2ad1-4de7-a4c8-40950f86b7cd",
+      "name": "Read 17",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1745,
+        -350
+      ],
+      "parameters": {
+        "content": "## 03    Decision\nFollow both paths. Compare a match with a hold, then download the two-row CSV. No email or Slack message is sent.",
+        "width": 805,
+        "height": 135,
+        "color": 6
+      }
+    },
+    {
+      "id": "e4b3c32e-7ca2-4764-a121-ab8695de99ba",
+      "name": "Read 18",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        385,
+        385
+      ],
+      "parameters": {
+        "content": "### Reference data\nGoogle Sheets shares the same limited OAuth connection as Gmail. Only the comparison reads this total.",
+        "width": 760,
+        "height": 128,
+        "color": 7
+      }
+    }
+  ],
+  "connections": {
+    "Compare two requests": {
+      "main": [
+        [
+          {
+            "node": "Find the test draft",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read tracker from Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find the test draft": {
+      "main": [
+        [
+          {
+            "node": "Only the agreed sample",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only the agreed sample": {
+      "main": [
+        [
+          {
+            "node": "Original plus correction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Original plus correction": {
+      "main": [
+        [
+          {
+            "node": "Separate events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separate events": {
+      "main": [
+        [
+          {
+            "node": "Remove repeats",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove repeats": {
+      "main": [
+        [
+          {
+            "node": "Read intent locally",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read tracker from Sheets": {
+      "main": [
+        [
+          {
+            "node": "Check ACME record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read intent locally": {
+      "main": [
+        [
+          {
+            "node": "Attach tracker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check ACME record": {
+      "main": [
+        [
+          {
+            "node": "Attach tracker",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Attach tracker": {
+      "main": [
+        [
+          {
+            "node": "Counts match?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Counts match?": {
+      "main": [
+        [
+          {
+            "node": "Ready for intake",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Hold for review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ready for intake": {
+      "main": [
+        [
+          {
+            "node": "Combine decisions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hold for review": {
+      "main": [
+        [
+          {
+            "node": "Combine decisions",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Combine decisions": {
+      "main": [
+        [
+          {
+            "node": "Download case log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false
+  },
+  "pinData": {},
+  "versionId": "27bc02f4-b515-4929-a9b0-c20dbe7077a9"
+}

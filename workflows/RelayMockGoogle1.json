@@ -1,0 +1,465 @@
+{
+  "id": "RelayMockGoogle1",
+  "name": "Relay QA • Google contract",
+  "nodes": [
+    {
+      "id": "dcf6eaae-8647-46cc-a0b5-e2869c52e5df",
+      "name": "Run one test case",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "a1fdcf12-fbf3-4551-807b-fc88e40dee49",
+      "name": "Sandbox settings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Only labels and IDs here. Credentials live in n8n.\nconst config = {\n  spreadsheetId: 'mock_sheet_0000000001',\n  writeCase: true,\n  source: 'draft',\n};\nif (!/^[A-Za-z0-9_-]{20,120}$/.test(config.spreadsheetId))\n  throw Error('Paste the ID of the Relay sandbox sheet');\nconst mailbox = config.source === 'draft' ? 'in:drafts' : 'label:OpsDemo -in:drafts';\nconst query = mailbox + ' subject:\"Relay Sandbox ACME m02 241227\"';\nreturn [{ json: { ...config, query: encodeURIComponent(query) } }];"
+      }
+    },
+    {
+      "id": "8c271fa5-262a-4caa-8079-d086c8aa4fb2",
+      "name": "Find exact test subject",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "url": "=http://127.0.0.1:5696/gmail/v1/users/me/messages?maxResults=2&q={{ $json.query }}&fields=messages(id),nextPageToken",
+        "method": "GET",
+        "options": {
+          "timeout": 20000
+        }
+      }
+    },
+    {
+      "id": "6afefe79-18d6-491c-bf03-73cb930e780b",
+      "name": "Require one match",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        680,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const r = $input.first().json;\nif (!r.messages || r.messages.length !== 1 || r.nextPageToken)\n  throw Error('Expected exactly one synthetic message. Check mailbox, subject and source.');\nconst id = r.messages[0].id;\nif (!/^[A-Za-z0-9_-]+$/.test(id)) throw Error('Unexpected message identifier');\nreturn [{ json: { id } }];"
+      }
+    },
+    {
+      "id": "52da7896-8a15-4598-924e-a0e4891269ea",
+      "name": "Read only the test snippet",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        930,
+        0
+      ],
+      "parameters": {
+        "url": "=http://127.0.0.1:5696/gmail/v1/users/me/messages/{{ $json.id }}?format=metadata&metadataHeaders=Subject&fields=snippet,labelIds,payload(headers)",
+        "method": "GET",
+        "options": {
+          "timeout": 20000
+        }
+      }
+    },
+    {
+      "id": "0b64c17a-c90c-40e2-bca6-2f64606cf47f",
+      "name": "Isolate synthetic input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const r = $input.first().json;\nconst subject = r.payload?.headers?.find((h) => h.name.toLowerCase() === 'subject')?.value;\nconst snippet = (r.snippet || '').trim().replace(/\\s+/g, ' ');\nif (\n  subject !== 'Relay Sandbox ACME m02 241227' ||\n  snippet !== 'Correction for onboarding, we have 27 employees. Please confirm today.'\n)\n  throw Error('Expected the exact fictional subject and message. No processing performed.');\nif ($('Sandbox settings').first().json.source === 'draft' && !r.labelIds?.includes('DRAFT'))\n  throw Error('Expected a draft');\n// The demo maps one authorized fixture to a synthetic identity. It never forwards the sender or Gmail ID.\nreturn [{ json: { from: 'ops@acme.example', message_id: 'm02', thread_id: 't1', body: snippet } }];"
+      }
+    },
+    {
+      "id": "6b2af933-46ec-458d-9624-2f12cc0fedb0",
+      "name": "Check case history",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1420,
+        0
+      ],
+      "parameters": {
+        "url": "=http://127.0.0.1:5696/v4/spreadsheets/{{ $('Sandbox settings').first().json.spreadsheetId }}/values/Cases!A1:L",
+        "method": "GET",
+        "options": {
+          "timeout": 20000
+        }
+      }
+    },
+    {
+      "id": "f57ce5a7-b581-4d9f-82fd-40e4f9f55c79",
+      "name": "Skip duplicate safely",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1670,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const rows = $input.first().json.values || [];\nif (\n  JSON.stringify(rows[0]) !==\n  JSON.stringify([\n    'message_id',\n    'thread_id',\n    'client_id',\n    'category',\n    'reported_count',\n    'expected_count',\n    'reason',\n    'queue',\n    'status',\n    'received_at',\n    'notified_at',\n    'slack_preview',\n  ])\n)\n  throw Error('Unexpected Cases header');\nconst msg = $('Isolate synthetic input').first().json;\nconst prior = rows.slice(1).find((r) => r[0] === msg.message_id);\nif (prior) return [];\nreturn [{ json: msg }];"
+      }
+    },
+    {
+      "id": "2d94b8bd-569b-4c2f-8ae4-f07e13bec19f",
+      "name": "Look up the client",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1670,
+        440
+      ],
+      "parameters": {
+        "url": "=http://127.0.0.1:5696/v4/spreadsheets/{{ $('Sandbox settings').first().json.spreadsheetId }}/values/Clients!A1:C",
+        "method": "GET",
+        "options": {
+          "timeout": 20000
+        }
+      }
+    },
+    {
+      "id": "0e6fc497-93c0-4ee1-b98e-875468a03787",
+      "name": "Verify client table",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1420,
+        440
+      ],
+      "parameters": {
+        "jsCode": "const [keys, ...rows] = $input.first().json.values || [];\nif (keys?.join(',') !== 'sender,client_id,expected_count') throw Error('Unexpected Clients header');\nconst clients = rows\n  .filter((row) => row.length)\n  .map(([sender = '', client_id = '', expected_count]) => ({ sender, client_id, expected_count }));\nif (clients.some((c) => !['ACME', 'BIRCH'].includes(c.client_id))) throw Error('Demo clients only');\nreturn [{ json: { clients } }];"
+      }
+    },
+    {
+      "id": "aaa1f00c-3599-47cc-be0a-cf6a2df63352",
+      "name": "Classify locally",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1180,
+        440
+      ],
+      "parameters": {
+        "url": "http://127.0.0.1:5693/v1/classify",
+        "method": "POST",
+        "options": {
+          "timeout": 20000,
+          "batching": {
+            "batch": {
+              "batchSize": 2,
+              "batchInterval": 120
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({text:$('Isolate synthetic input').first().json.body}) }}"
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "88534800-df21-45b7-a3f3-4c4d9b3cbb24",
+      "name": "Prepare the case",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        930,
+        440
+      ],
+      "parameters": {
+        "jsCode": "function route(message, assessment, clients) {\n  const matches = clients.filter(\n    (client) => client.sender.trim().toLowerCase() === message.from.trim().toLowerCase(),\n  );\n  const client = matches.length === 1 ? matches[0] : null;\n  // Treat malformed responses as a review case, even when the number looks right.\n  const valid =\n    assessment &&\n    ['onboarding', 'benefits', 'payroll', 'unsafe', 'multiple', 'other'].includes(\n      assessment.category,\n    ) &&\n    typeof assessment.ambiguous_count === 'boolean' &&\n    (assessment.count === null ||\n      (assessment.category === 'onboarding' &&\n        !assessment.ambiguous_count &&\n        Number.isSafeInteger(assessment.count) &&\n        assessment.count > 0));\n  const category = valid ? assessment.category : 'other',\n    reported_count = valid ? assessment.count : null;\n  const reference = client ? Number(client.expected_count) : null;\n  const expected_count = Number.isSafeInteger(reference) && reference > 0 ? reference : null;\n  // Start in review. Only known, complete requests can leave this queue.\n  let reason = 'ready',\n    queue = 'review';\n  if (!valid) reason = 'model_error';\n  else if (category === 'unsafe') reason = 'unsafe';\n  else if (!client) reason = 'unknown_sender';\n  else if (category === 'multiple') reason = 'multiple';\n  else if (category === 'other') reason = 'unclear';\n  else if (category === 'payroll') {\n    queue = 'payroll';\n    reason = 'payroll_review';\n  } else if (category === 'benefits') queue = 'benefits';\n  else if (assessment.ambiguous_count) reason = 'ambiguous_count';\n  else if (!reported_count) reason = 'missing_count';\n  else if (!expected_count) reason = 'invalid_reference';\n  else if (reported_count !== expected_count) reason = 'count_mismatch';\n  else queue = 'onboarding';\n  return {\n    message_id: message.message_id,\n    thread_id: message.thread_id,\n    client_id: client?.client_id || '',\n    category,\n    reported_count,\n    expected_count,\n    reason,\n    queue,\n    similarity: assessment?.similarity ?? null,\n    decision: valid ? assessment.decision : 'model error',\n  };\n}\nconst m = $('Isolate synthetic input').first().json;\nconst r = route(m, $input.first().json, $('Verify client table').first().json.clients);\nconst preview = [\n  r.message_id,\n  r.client_id || 'Unmatched',\n  r.queue,\n  r.reason,\n  'Reported ' + (r.reported_count ?? '?'),\n  'Tracker ' + (r.expected_count ?? '?'),\n].join(' | ');\nconst row = [\n  r.message_id,\n  r.thread_id,\n  r.client_id,\n  r.category,\n  r.reported_count ?? '',\n  r.expected_count ?? '',\n  r.reason,\n  r.queue,\n  'preview',\n  new Date().toISOString(),\n  '',\n  preview,\n];\nreturn [{ json: { preview, row, write: $('Sandbox settings').first().json.writeCase === true } }];"
+      }
+    },
+    {
+      "id": "7bb8816c-e276-4ad0-81e1-23d68d7f4c85",
+      "name": "Write permission",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        680,
+        440
+      ],
+      "parameters": {
+        "jsCode": "return $input.first().json.write === true ? $input.all() : [];"
+      }
+    },
+    {
+      "id": "8efdfcc8-ff54-4c65-abb2-8939ea49aa6f",
+      "name": "Append one case",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        440
+      ],
+      "parameters": {
+        "url": "=http://127.0.0.1:5696/v4/spreadsheets/{{ $('Sandbox settings').first().json.spreadsheetId }}/values/Cases!A:L:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS",
+        "method": "POST",
+        "options": {
+          "timeout": 20000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({values:[$json.row]}) }}"
+      }
+    },
+    {
+      "id": "2fe61b27-a766-4e49-910d-25926dcb08fa",
+      "name": "Confirm sheet write",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        440
+      ],
+      "parameters": {
+        "jsCode": "const u = $input.first().json.updates;\nif (!u || u.updatedRows !== 1) throw Error('Reconcile the spreadsheet before retrying');\nreturn [\n  {\n    json: {\n      result: 'Recorded',\n      range: u.updatedRange,\n      alert: $('Prepare the case').first().json.preview,\n      slackSent: false,\n      emailSent: false,\n    },\n  },\n];"
+      }
+    },
+    {
+      "id": "22da1c34-edab-4e1f-8b01-8571685ea9b2",
+      "name": "Read 15",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -45,
+        -220
+      ],
+      "parameters": {
+        "content": "## 01   /   Gmail read only\nSet the sandbox sheet ID. The Gmail query names one recipient-free draft. Only the exact synthetic fixture can proceed. No email is sent.",
+        "width": 935,
+        "height": 155,
+        "color": 4
+      }
+    },
+    {
+      "id": "6393af76-6838-40cd-b4b6-80cc64704d70",
+      "name": "Read 16",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        945,
+        -220
+      ],
+      "parameters": {
+        "content": "## 02   /   Deduplicate\nCheck the header and message ID before classifying. Stop if m02 already exists. Keep one run active at a time.",
+        "width": 900,
+        "height": 155,
+        "color": 5
+      }
+    },
+    {
+      "id": "0e4344b7-f91b-4f89-a4af-0020ebd0c2a9",
+      "name": "Read 17",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        890,
+        220
+      ],
+      "parameters": {
+        "content": "## 03   /   Client check and local AI   ←\nCompare MiniLM output against the Clients tab. The model cannot modify client records. Inspect Prepare the case before enabling writes.",
+        "width": 950,
+        "height": 155,
+        "color": 6
+      }
+    },
+    {
+      "id": "46907ba3-7bb5-453d-8361-3a9bb9c7a13e",
+      "name": "Read 18",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        80,
+        220
+      ],
+      "parameters": {
+        "content": "## 04   /   Write guard   ←\nEnable writeCase only for your dedicated workbook. This appends a redacted preview. Slack delivery is a separate opt-in workflow.",
+        "width": 785,
+        "height": 155,
+        "color": 3
+      }
+    }
+  ],
+  "connections": {
+    "Run one test case": {
+      "main": [
+        [
+          {
+            "node": "Sandbox settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sandbox settings": {
+      "main": [
+        [
+          {
+            "node": "Find exact test subject",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find exact test subject": {
+      "main": [
+        [
+          {
+            "node": "Require one match",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Require one match": {
+      "main": [
+        [
+          {
+            "node": "Read only the test snippet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read only the test snippet": {
+      "main": [
+        [
+          {
+            "node": "Isolate synthetic input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Isolate synthetic input": {
+      "main": [
+        [
+          {
+            "node": "Check case history",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check case history": {
+      "main": [
+        [
+          {
+            "node": "Skip duplicate safely",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip duplicate safely": {
+      "main": [
+        [
+          {
+            "node": "Look up the client",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Look up the client": {
+      "main": [
+        [
+          {
+            "node": "Verify client table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify client table": {
+      "main": [
+        [
+          {
+            "node": "Classify locally",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify locally": {
+      "main": [
+        [
+          {
+            "node": "Prepare the case",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare the case": {
+      "main": [
+        [
+          {
+            "node": "Write permission",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write permission": {
+      "main": [
+        [
+          {
+            "node": "Append one case",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append one case": {
+      "main": [
+        [
+          {
+            "node": "Confirm sheet write",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false
+  },
+  "pinData": {},
+  "versionId": "fa7b52e6-1e97-4f7d-a649-c141365de866"
+}

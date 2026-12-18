@@ -1,0 +1,51 @@
+{
+  "data": "Synthetic content in a private test workbook. No real client records.",
+  "mail": {
+    "integration": "Gmail, authorized read-only access",
+    "fixture": "One unsent correction draft",
+    "body_verified": true
+  },
+  "sheet": {
+    "integration": "Google Sheets, app-specific file access",
+    "write_verified": true,
+    "readback": {
+      "clients": 2,
+      "acmeCount": "24",
+      "rows": 1,
+      "matching": 1,
+      "tag": "count_mismatch",
+      "status": "preview"
+    }
+  },
+  "visual_workflow": {
+    "native_gmail": true,
+    "input_events": 3,
+    "distinct_after_deduplication": 2,
+    "cases": [
+      {
+        "case_id": "m01",
+        "client": "ACME",
+        "reported": 24,
+        "tracker": 24,
+        "status": "READY",
+        "owner": "Onboarding",
+        "next": "Review the intake checklist."
+      },
+      {
+        "case_id": "m02",
+        "client": "ACME",
+        "reported": 27,
+        "tracker": 24,
+        "status": "HOLD",
+        "owner": "Operations",
+        "next": "Confirm the headcount. Keep the tracker unchanged."
+      }
+    ],
+    "csv_exported": true
+  },
+  "slack": {
+    "mode": "Local HTTP simulator only",
+    "sent_to_slack": false
+  },
+  "outbound_client_email": false
+}

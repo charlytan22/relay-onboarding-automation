@@ -1,0 +1,27 @@
+[
+  {
+    "client_id": "ACME",
+    "question": "Why is Acme onboarding on hold?",
+    "expected": "roster.csv + m02"
+  },
+  {
+    "client_id": "ACME",
+    "question": "Who will verify the enrollment checklist?",
+    "expected": "meeting.txt:3"
+  },
+  {
+    "client_id": "ACME",
+    "question": "What is the office Wi-Fi password?",
+    "expected": null
+  },
+  {
+    "client_id": "BIRCH",
+    "question": "Is the Birch setup blocked?",
+    "expected": "birch-intake.txt"
+  },
+  {
+    "client_id": "BIRCH",
+    "question": "Why is Acme onboarding on hold?",
+    "expected": null
+  }
+]

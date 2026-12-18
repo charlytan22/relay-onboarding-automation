@@ -1,0 +1,973 @@
+{
+  "properties": {
+    "title": "Relay | Operations sandbox",
+    "locale": "en_US",
+    "timeZone": "Asia/Jakarta"
+  },
+  "sheets": [
+    {
+      "properties": {
+        "title": "Cases",
+        "sheetId": 21,
+        "tabColorStyle": {
+          "rgbColor": {
+            "red": 0.06,
+            "green": 0.52,
+            "blue": 0.48
+          }
+        },
+        "gridProperties": {
+          "frozenRowCount": 1,
+          "rowCount": 500,
+          "columnCount": 12
+        }
+      },
+      "data": [
+        {
+          "rowData": [
+            {
+              "values": [
+                {
+                  "userEnteredValue": {
+                    "stringValue": "message_id"
+                  },
+                  "userEnteredFormat": {
+                    "backgroundColor": {
+                      "red": 0.06,
+                      "green": 0.16,
+                      "blue": 0.23
+                    },
+                    "textFormat": {
+                      "bold": true,
+                      "foregroundColor": {
+                        "red": 1,
+                        "green": 1,
+                        "blue": 1
+                      },
+                      "fontSize": 10
+                    },
+                    "verticalAlignment": "MIDDLE",
+                    "wrapStrategy": "WRAP"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "thread_id"
+                  },
+                  "userEnteredFormat": {
+                    "backgroundColor": {
+                      "red": 0.06,
+                      "green": 0.16,
+                      "blue": 0.23
+                    },
+                    "textFormat": {
+                      "bold": true,
+                      "foregroundColor": {
+                        "red": 1,
+                        "green": 1,
+                        "blue": 1
+                      },
+                      "fontSize": 10
+                    },
+                    "verticalAlignment": "MIDDLE",
+                    "wrapStrategy": "WRAP"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "client_id"
+                  },
+                  "userEnteredFormat": {
+                    "backgroundColor": {
+                      "red": 0.06,
+                      "green": 0.16,
+                      "blue": 0.23
+                    },
+                    "textFormat": {
+                      "bold": true,
+                      "foregroundColor": {
+                        "red": 1,
+                        "green": 1,
+                        "blue": 1
+                      },
+                      "fontSize": 10
+                    },
+                    "verticalAlignment": "MIDDLE",
+                    "wrapStrategy": "WRAP"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "category"
+                  },
+                  "userEnteredFormat": {
+                    "backgroundColor": {
+                      "red": 0.06,
+                      "green": 0.16,
+                      "blue": 0.23
+                    },
+                    "textFormat": {
+                      "bold": true,
+                      "foregroundColor": {
+                        "red": 1,
+                        "green": 1,
+                        "blue": 1
+                      },
+                      "fontSize": 10
+                    },
+                    "verticalAlignment": "MIDDLE",
+                    "wrapStrategy": "WRAP"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "reported_count"
+                  },
+                  "userEnteredFormat": {
+                    "backgroundColor": {
+                      "red": 0.06,
+                      "green": 0.16,
+                      "blue": 0.23
+                    },
+                    "textFormat": {
+                      "bold": true,
+                      "foregroundColor": {
+                        "red": 1,
+                        "green": 1,
+                        "blue": 1
+                      },
+                      "fontSize": 10
+                    },
+                    "verticalAlignment": "MIDDLE",
+                    "wrapStrategy": "WRAP"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "expected_count"
+                  },
+                  "userEnteredFormat": {
+                    "backgroundColor": {
+                      "red": 0.06,
+                      "green": 0.16,
+                      "blue": 0.23
+                    },
+                    "textFormat": {
+                      "bold": true,
+                      "foregroundColor": {
+                        "red": 1,
+                        "green": 1,
+                        "blue": 1
+                      },
+                      "fontSize": 10
+                    },
+                    "verticalAlignment": "MIDDLE",
+                    "wrapStrategy": "WRAP"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "reason"
+                  },
+                  "userEnteredFormat": {
+                    "backgroundColor": {
+                      "red": 0.06,
+                      "green": 0.16,
+                      "blue": 0.23
+                    },
+                    "textFormat": {
+                      "bold": true,
+                      "foregroundColor": {
+                        "red": 1,
+                        "green": 1,
+                        "blue": 1
+                      },
+                      "fontSize": 10
+                    },
+                    "verticalAlignment": "MIDDLE",
+                    "wrapStrategy": "WRAP"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "queue"
+                  },
+                  "userEnteredFormat": {
+                    "backgroundColor": {
+                      "red": 0.06,
+                      "green": 0.16,
+                      "blue": 0.23
+                    },
+                    "textFormat": {
+                      "bold": true,
+                      "foregroundColor": {
+                        "red": 1,
+                        "green": 1,
+                        "blue": 1
+                      },
+                      "fontSize": 10
+                    },
+                    "verticalAlignment": "MIDDLE",
+                    "wrapStrategy": "WRAP"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "status"
+                  },
+                  "userEnteredFormat": {
+                    "backgroundColor": {
+                      "red": 0.06,
+                      "green": 0.16,
+                      "blue": 0.23
+                    },
+                    "textFormat": {
+                      "bold": true,
+                      "foregroundColor": {
+                        "red": 1,
+                        "green": 1,
+                        "blue": 1
+                      },
+                      "fontSize": 10
+                    },
+                    "verticalAlignment": "MIDDLE",
+                    "wrapStrategy": "WRAP"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "received_at"
+                  },
+                  "userEnteredFormat": {
+                    "backgroundColor": {
+                      "red": 0.06,
+                      "green": 0.16,
+                      "blue": 0.23
+                    },
+                    "textFormat": {
+                      "bold": true,
+                      "foregroundColor": {
+                        "red": 1,
+                        "green": 1,
+                        "blue": 1
+                      },
+                      "fontSize": 10
+                    },
+                    "verticalAlignment": "MIDDLE",
+                    "wrapStrategy": "WRAP"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "notified_at"
+                  },
+                  "userEnteredFormat": {
+                    "backgroundColor": {
+                      "red": 0.06,
+                      "green": 0.16,
+                      "blue": 0.23
+                    },
+                    "textFormat": {
+                      "bold": true,
+                      "foregroundColor": {
+                        "red": 1,
+                        "green": 1,
+                        "blue": 1
+                      },
+                      "fontSize": 10
+                    },
+                    "verticalAlignment": "MIDDLE",
+                    "wrapStrategy": "WRAP"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "slack_preview"
+                  },
+                  "userEnteredFormat": {
+                    "backgroundColor": {
+                      "red": 0.06,
+                      "green": 0.16,
+                      "blue": 0.23
+                    },
+                    "textFormat": {
+                      "bold": true,
+                      "foregroundColor": {
+                        "red": 1,
+                        "green": 1,
+                        "blue": 1
+                      },
+                      "fontSize": 10
+                    },
+                    "verticalAlignment": "MIDDLE",
+                    "wrapStrategy": "WRAP"
+                  }
+                }
+              ]
+            }
+          ],
+          "columnMetadata": [
+            {
+              "pixelSize": 127
+            },
+            {
+              "pixelSize": 117
+            },
+            {
+              "pixelSize": 110
+            },
+            {
+              "pixelSize": 128
+            },
+            {
+              "pixelSize": 140
+            },
+            {
+              "pixelSize": 140
+            },
+            {
+              "pixelSize": 180
+            },
+            {
+              "pixelSize": 110
+            },
+            {
+              "pixelSize": 160
+            },
+            {
+              "pixelSize": 220
+            },
+            {
+              "pixelSize": 220
+            },
+            {
+              "pixelSize": 480
+            }
+          ],
+          "rowMetadata": [
+            {
+              "pixelSize": 36
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "properties": {
+        "title": "Clients",
+        "sheetId": 22,
+        "tabColorStyle": {
+          "rgbColor": {
+            "red": 0.91,
+            "green": 0.55,
+            "blue": 0.16
+          }
+        },
+        "gridProperties": {
+          "frozenRowCount": 1,
+          "rowCount": 500,
+          "columnCount": 3
+        }
+      },
+      "data": [
+        {
+          "rowData": [
+            {
+              "values": [
+                {
+                  "userEnteredValue": {
+                    "stringValue": "sender"
+                  },
+                  "userEnteredFormat": {
+                    "backgroundColor": {
+                      "red": 0.06,
+                      "green": 0.16,
+                      "blue": 0.23
+                    },
+                    "textFormat": {
+                      "bold": true,
+                      "foregroundColor": {
+                        "red": 1,
+                        "green": 1,
+                        "blue": 1
+                      },
+                      "fontSize": 10
+                    },
+                    "verticalAlignment": "MIDDLE",
+                    "wrapStrategy": "WRAP"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "client_id"
+                  },
+                  "userEnteredFormat": {
+                    "backgroundColor": {
+                      "red": 0.06,
+                      "green": 0.16,
+                      "blue": 0.23
+                    },
+                    "textFormat": {
+                      "bold": true,
+                      "foregroundColor": {
+                        "red": 1,
+                        "green": 1,
+                        "blue": 1
+                      },
+                      "fontSize": 10
+                    },
+                    "verticalAlignment": "MIDDLE",
+                    "wrapStrategy": "WRAP"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "expected_count"
+                  },
+                  "userEnteredFormat": {
+                    "backgroundColor": {
+                      "red": 0.06,
+                      "green": 0.16,
+                      "blue": 0.23
+                    },
+                    "textFormat": {
+                      "bold": true,
+                      "foregroundColor": {
+                        "red": 1,
+                        "green": 1,
+                        "blue": 1
+                      },
+                      "fontSize": 10
+                    },
+                    "verticalAlignment": "MIDDLE",
+                    "wrapStrategy": "WRAP"
+                  }
+                }
+              ]
+            },
+            {
+              "values": [
+                {
+                  "userEnteredValue": {
+                    "stringValue": "ops@acme.example"
+                  },
+                  "userEnteredFormat": {
+                    "backgroundColor": {
+                      "red": 1,
+                      "green": 1,
+                      "blue": 1
+                    },
+                    "textFormat": {
+                      "bold": false,
+                      "foregroundColor": {
+                        "red": 0.06,
+                        "green": 0.16,
+                        "blue": 0.23
+                      },
+                      "fontSize": 10
+                    },
+                    "verticalAlignment": "MIDDLE",
+                    "wrapStrategy": "WRAP"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "ACME"
+                  },
+                  "userEnteredFormat": {
+                    "backgroundColor": {
+                      "red": 1,
+                      "green": 1,
+                      "blue": 1
+                    },
+                    "textFormat": {
+                      "bold": false,
+                      "foregroundColor": {
+                        "red": 0.06,
+                        "green": 0.16,
+                        "blue": 0.23
+                      },
+                      "fontSize": 10
+                    },
+                    "verticalAlignment": "MIDDLE",
+                    "wrapStrategy": "WRAP"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "numberValue": 24
+                  },
+                  "userEnteredFormat": {
+                    "backgroundColor": {
+                      "red": 1,
+                      "green": 1,
+                      "blue": 1
+                    },
+                    "textFormat": {
+                      "bold": false,
+                      "foregroundColor": {
+                        "red": 0.06,
+                        "green": 0.16,
+                        "blue": 0.23
+                      },
+                      "fontSize": 10
+                    },
+                    "verticalAlignment": "MIDDLE",
+                    "wrapStrategy": "WRAP"
+                  }
+                }
+              ]
+            },
+            {
+              "values": [
+                {
+                  "userEnteredValue": {
+                    "stringValue": "ops@birch.example"
+                  },
+                  "userEnteredFormat": {
+                    "backgroundColor": {
+                      "red": 0.93,
+                      "green": 0.97,
+                      "blue": 0.97
+                    },
+                    "textFormat": {
+                      "bold": false,
+                      "foregroundColor": {
+                        "red": 0.06,
+                        "green": 0.16,
+                        "blue": 0.23
+                      },
+                      "fontSize": 10
+                    },
+                    "verticalAlignment": "MIDDLE",
+                    "wrapStrategy": "WRAP"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "BIRCH"
+                  },
+                  "userEnteredFormat": {
+                    "backgroundColor": {
+                      "red": 0.93,
+                      "green": 0.97,
+                      "blue": 0.97
+                    },
+                    "textFormat": {
+                      "bold": false,
+                      "foregroundColor": {
+                        "red": 0.06,
+                        "green": 0.16,
+                        "blue": 0.23
+                      },
+                      "fontSize": 10
+                    },
+                    "verticalAlignment": "MIDDLE",
+                    "wrapStrategy": "WRAP"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "numberValue": 24
+                  },
+                  "userEnteredFormat": {
+                    "backgroundColor": {
+                      "red": 0.93,
+                      "green": 0.97,
+                      "blue": 0.97
+                    },
+                    "textFormat": {
+                      "bold": false,
+                      "foregroundColor": {
+                        "red": 0.06,
+                        "green": 0.16,
+                        "blue": 0.23
+                      },
+                      "fontSize": 10
+                    },
+                    "verticalAlignment": "MIDDLE",
+                    "wrapStrategy": "WRAP"
+                  }
+                }
+              ]
+            }
+          ],
+          "columnMetadata": [
+            {
+              "pixelSize": 230
+            },
+            {
+              "pixelSize": 148
+            },
+            {
+              "pixelSize": 165
+            }
+          ],
+          "rowMetadata": [
+            {
+              "pixelSize": 36
+            },
+            {
+              "pixelSize": 46
+            },
+            {
+              "pixelSize": 46
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "properties": {
+        "title": "Readme",
+        "sheetId": 23,
+        "tabColorStyle": {
+          "rgbColor": {
+            "red": 0.06,
+            "green": 0.52,
+            "blue": 0.48
+          }
+        },
+        "gridProperties": {
+          "frozenRowCount": 1,
+          "rowCount": 500,
+          "columnCount": 2
+        }
+      },
+      "data": [
+        {
+          "rowData": [
+            {
+              "values": [
+                {
+                  "userEnteredValue": {
+                    "stringValue": "Relay"
+                  },
+                  "userEnteredFormat": {
+                    "backgroundColor": {
+                      "red": 0.06,
+                      "green": 0.16,
+                      "blue": 0.23
+                    },
+                    "textFormat": {
+                      "bold": true,
+                      "foregroundColor": {
+                        "red": 1,
+                        "green": 1,
+                        "blue": 1
+                      },
+                      "fontSize": 10
+                    },
+                    "verticalAlignment": "MIDDLE",
+                    "wrapStrategy": "WRAP"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "Test workbook"
+                  },
+                  "userEnteredFormat": {
+                    "backgroundColor": {
+                      "red": 0.06,
+                      "green": 0.16,
+                      "blue": 0.23
+                    },
+                    "textFormat": {
+                      "bold": true,
+                      "foregroundColor": {
+                        "red": 1,
+                        "green": 1,
+                        "blue": 1
+                      },
+                      "fontSize": 10
+                    },
+                    "verticalAlignment": "MIDDLE",
+                    "wrapStrategy": "WRAP"
+                  }
+                }
+              ]
+            },
+            {
+              "values": [
+                {
+                  "userEnteredValue": {
+                    "stringValue": "Purpose"
+                  },
+                  "userEnteredFormat": {
+                    "backgroundColor": {
+                      "red": 1,
+                      "green": 1,
+                      "blue": 1
+                    },
+                    "textFormat": {
+                      "bold": false,
+                      "foregroundColor": {
+                        "red": 0.06,
+                        "green": 0.16,
+                        "blue": 0.23
+                      },
+                      "fontSize": 10
+                    },
+                    "verticalAlignment": "MIDDLE",
+                    "wrapStrategy": "WRAP"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "Only synthetic emails and fictional clients belong here."
+                  },
+                  "userEnteredFormat": {
+                    "backgroundColor": {
+                      "red": 1,
+                      "green": 1,
+                      "blue": 1
+                    },
+                    "textFormat": {
+                      "bold": false,
+                      "foregroundColor": {
+                        "red": 0.06,
+                        "green": 0.16,
+                        "blue": 0.23
+                      },
+                      "fontSize": 10
+                    },
+                    "verticalAlignment": "MIDDLE",
+                    "wrapStrategy": "WRAP"
+                  }
+                }
+              ]
+            },
+            {
+              "values": [
+                {
+                  "userEnteredValue": {
+                    "stringValue": "Case m02"
+                  },
+                  "userEnteredFormat": {
+                    "backgroundColor": {
+                      "red": 0.93,
+                      "green": 0.97,
+                      "blue": 0.97
+                    },
+                    "textFormat": {
+                      "bold": false,
+                      "foregroundColor": {
+                        "red": 0.06,
+                        "green": 0.16,
+                        "blue": 0.23
+                      },
+                      "fontSize": 10
+                    },
+                    "verticalAlignment": "MIDDLE",
+                    "wrapStrategy": "WRAP"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "Acme reports 27 employees. The reference is 24. Review the difference before acting."
+                  },
+                  "userEnteredFormat": {
+                    "backgroundColor": {
+                      "red": 0.93,
+                      "green": 0.97,
+                      "blue": 0.97
+                    },
+                    "textFormat": {
+                      "bold": false,
+                      "foregroundColor": {
+                        "red": 0.06,
+                        "green": 0.16,
+                        "blue": 0.23
+                      },
+                      "fontSize": 10
+                    },
+                    "verticalAlignment": "MIDDLE",
+                    "wrapStrategy": "WRAP"
+                  }
+                }
+              ]
+            },
+            {
+              "values": [
+                {
+                  "userEnteredValue": {
+                    "stringValue": "Replays"
+                  },
+                  "userEnteredFormat": {
+                    "backgroundColor": {
+                      "red": 1,
+                      "green": 1,
+                      "blue": 1
+                    },
+                    "textFormat": {
+                      "bold": false,
+                      "foregroundColor": {
+                        "red": 0.06,
+                        "green": 0.16,
+                        "blue": 0.23
+                      },
+                      "fontSize": 10
+                    },
+                    "verticalAlignment": "MIDDLE",
+                    "wrapStrategy": "WRAP"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "Keep message_id unique. Do not reorder Cases during a delivery."
+                  },
+                  "userEnteredFormat": {
+                    "backgroundColor": {
+                      "red": 1,
+                      "green": 1,
+                      "blue": 1
+                    },
+                    "textFormat": {
+                      "bold": false,
+                      "foregroundColor": {
+                        "red": 0.06,
+                        "green": 0.16,
+                        "blue": 0.23
+                      },
+                      "fontSize": 10
+                    },
+                    "verticalAlignment": "MIDDLE",
+                    "wrapStrategy": "WRAP"
+                  }
+                }
+              ]
+            },
+            {
+              "values": [
+                {
+                  "userEnteredValue": {
+                    "stringValue": "Slack"
+                  },
+                  "userEnteredFormat": {
+                    "backgroundColor": {
+                      "red": 0.93,
+                      "green": 0.97,
+                      "blue": 0.97
+                    },
+                    "textFormat": {
+                      "bold": false,
+                      "foregroundColor": {
+                        "red": 0.06,
+                        "green": 0.16,
+                        "blue": 0.23
+                      },
+                      "fontSize": 10
+                    },
+                    "verticalAlignment": "MIDDLE",
+                    "wrapStrategy": "WRAP"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "Only the redacted preview may be sent to an approved private test channel."
+                  },
+                  "userEnteredFormat": {
+                    "backgroundColor": {
+                      "red": 0.93,
+                      "green": 0.97,
+                      "blue": 0.97
+                    },
+                    "textFormat": {
+                      "bold": false,
+                      "foregroundColor": {
+                        "red": 0.06,
+                        "green": 0.16,
+                        "blue": 0.23
+                      },
+                      "fontSize": 10
+                    },
+                    "verticalAlignment": "MIDDLE",
+                    "wrapStrategy": "WRAP"
+                  }
+                }
+              ]
+            },
+            {
+              "values": [
+                {
+                  "userEnteredValue": {
+                    "stringValue": "Source"
+                  },
+                  "userEnteredFormat": {
+                    "backgroundColor": {
+                      "red": 1,
+                      "green": 1,
+                      "blue": 1
+                    },
+                    "textFormat": {
+                      "bold": false,
+                      "foregroundColor": {
+                        "red": 0.06,
+                        "green": 0.16,
+                        "blue": 0.23
+                      },
+                      "fontSize": 10
+                    },
+                    "verticalAlignment": "MIDDLE",
+                    "wrapStrategy": "WRAP"
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "stringValue": "MiniLM running on the local n8n host. No customer email is sent."
+                  },
+                  "userEnteredFormat": {
+                    "backgroundColor": {
+                      "red": 1,
+                      "green": 1,
+                      "blue": 1
+                    },
+                    "textFormat": {
+                      "bold": false,
+                      "foregroundColor": {
+                        "red": 0.06,
+                        "green": 0.16,
+                        "blue": 0.23
+                      },
+                      "fontSize": 10
+                    },
+                    "verticalAlignment": "MIDDLE",
+                    "wrapStrategy": "WRAP"
+                  }
+                }
+              ]
+            }
+          ],
+          "columnMetadata": [
+            {
+              "pixelSize": 185
+            },
+            {
+              "pixelSize": 550
+            }
+          ],
+          "rowMetadata": [
+            {
+              "pixelSize": 36
+            },
+            {
+              "pixelSize": 46
+            },
+            {
+              "pixelSize": 46
+            },
+            {
+              "pixelSize": 46
+            },
+            {
+              "pixelSize": 46
+            },
+            {
+              "pixelSize": 46
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

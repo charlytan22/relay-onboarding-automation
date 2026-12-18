@@ -1,0 +1,3 @@
+sender,client_id,expected_count
+ops@acme.example,ACME,24
+ops@birch.example,BIRCH,24

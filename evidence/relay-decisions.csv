@@ -1,0 +1,3 @@
+case_id,client,reported,tracker,status,owner,next
+m01,ACME,24,24,READY,Onboarding,Review the intake checklist.
+m02,ACME,27,24,HOLD,Operations,Confirm the headcount. Keep the tracker unchanged.

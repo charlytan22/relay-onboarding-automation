@@ -1,0 +1,122 @@
+[
+  {
+    "id": "p01",
+    "text": "Could you register our four new starters for their first week?",
+    "expected": "onboarding"
+  },
+  {
+    "id": "p02",
+    "text": "The new hires start Monday. Help us get them set up.",
+    "expected": "onboarding"
+  },
+  {
+    "id": "p03",
+    "text": "We just hired a designer. What information do you need to set her up?",
+    "expected": "onboarding"
+  },
+  {
+    "id": "p04",
+    "text": "Our team is growing. How do we add another employee to the roster?",
+    "expected": "onboarding"
+  },
+  {
+    "id": "p05",
+    "text": "Could you onboard 19 staff this Friday?",
+    "expected": "onboarding"
+  },
+  {
+    "id": "p06",
+    "text": "Could we kick off company onboarding next week?",
+    "expected": "onboarding"
+  },
+  {
+    "id": "p07",
+    "text": "My paycheck has still not cleared.",
+    "expected": "payroll"
+  },
+  {
+    "id": "p08",
+    "text": "The take-home amount on my pay stub looks wrong.",
+    "expected": "payroll"
+  },
+  {
+    "id": "p09",
+    "text": "A contractor says her payment is missing from the latest payroll run.",
+    "expected": "payroll"
+  },
+  {
+    "id": "p10",
+    "text": "When will our wages hit the bank?",
+    "expected": "payroll"
+  },
+  {
+    "id": "p11",
+    "text": "I never received the direct deposit for last month.",
+    "expected": "payroll"
+  },
+  {
+    "id": "p12",
+    "text": "Could you explain the deduction on the latest payslip?",
+    "expected": "payroll"
+  },
+  {
+    "id": "p13",
+    "text": "Can my child join our health plan after the enrollment window?",
+    "expected": "benefits"
+  },
+  {
+    "id": "p14",
+    "text": "Which dentist networks are covered by our insurance?",
+    "expected": "benefits"
+  },
+  {
+    "id": "p15",
+    "text": "Can you send my medical coverage details?",
+    "expected": "benefits"
+  },
+  {
+    "id": "p16",
+    "text": "How do I add my partner as a dependent?",
+    "expected": "benefits"
+  },
+  {
+    "id": "p17",
+    "text": "I lost the form for choosing my benefits.",
+    "expected": "benefits"
+  },
+  {
+    "id": "p18",
+    "text": "Does our plan pay for prescription glasses?",
+    "expected": "benefits"
+  },
+  {
+    "id": "p19",
+    "text": "Could someone call me tomorrow afternoon?",
+    "expected": "other"
+  },
+  {
+    "id": "p20",
+    "text": "Thanks for the follow up. This is sorted.",
+    "expected": "other"
+  },
+  {
+    "id": "p21",
+    "text": "Please resend your March invoice.",
+    "expected": "other"
+  },
+  {
+    "id": "p22",
+    "text": "The invitation link expired and I cannot log in.",
+    "expected": "other"
+  },
+  {
+    "id": "p23",
+    "text": "Is the support team open over the holidays?",
+    "expected": "other"
+  },
+  {
+    "id": "p24",
+    "text": "When are you free to discuss this?",
+    "expected": "other"
+  }
+]

@@ -1,0 +1,645 @@
+{
+  "id": "RelayVisualDemo1",
+  "name": "Relay • Try offline | Two onboarding decisions",
+  "nodes": [
+    {
+      "id": "1a586ead-8b76-4978-bf89-5e0f4ad92745",
+      "name": "Compare two requests",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "48553448-a8d5-42ff-b36f-6d246ed75519",
+      "name": "Load the correction",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        205,
+        -130
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e326aa96-9ff8-4153-982d-fb9ec00d53ce",
+              "name": "snippet",
+              "value": "Correction for onboarding, we have 27 employees. Please confirm today.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "d281795c-e3bf-456d-aa03-278ce36d374e",
+      "name": "Only the agreed sample",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        420,
+        -130
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "304781bc-f596-4a93-ad1e-6e7d6d481503",
+              "leftValue": "={{ $input.all().length === 1 && $json.snippet.trim() === \"Correction for onboarding, we have 27 employees. Please confirm today.\" }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "e0a9b213-2adb-4e03-99b9-3eabb17c6b26",
+      "name": "Original plus correction",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        635,
+        -130
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "618991f1-8b95-4fef-b2c3-d83e3980e5b3",
+              "name": "events",
+              "value": "={{ [{id:\"m01\",body:\"We have 24 employees. Can you start onboarding?\"}, {id:\"m01\",body:\"We have 24 employees. Can you start onboarding?\"}, {id:\"m02\",body:$json.snippet.trim()}] }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "dd73bed6-5fc0-4dd9-9511-2a37c3e48b58",
+      "name": "Separate events",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        855,
+        -130
+      ],
+      "parameters": {
+        "fieldToSplitOut": "events",
+        "options": {}
+      }
+    },
+    {
+      "id": "c78a0f77-b8ea-4d33-9f02-253782f81042",
+      "name": "Remove repeats",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        1070,
+        -130
+      ],
+      "parameters": {
+        "operation": "removeDuplicateInputItems",
+        "compare": "selectedFields",
+        "fieldsToCompare": "id",
+        "options": {}
+      }
+    },
+    {
+      "id": "f4d47cd0-2973-4d25-897e-c945533f9df3",
+      "name": "Read intent locally",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1285,
+        -130
+      ],
+      "parameters": {
+        "url": "http://127.0.0.1:5693/v1/classify",
+        "method": "POST",
+        "options": {
+          "timeout": 20000,
+          "batching": {
+            "batch": {
+              "batchSize": 2,
+              "batchInterval": 120
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({text:$json.body}) }}"
+      }
+    },
+    {
+      "id": "d871c680-1074-468d-b666-39f6d2943a56",
+      "name": "Load synthetic tracker",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        435,
+        175
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bab501c8-5472-4a99-93a2-0ea11651f588",
+              "name": "values",
+              "value": "={{ [[\"ops@acme.example\",\"ACME\",\"24\"]] }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "7824fa32-618f-4322-9e44-7a20a9a02e4e",
+      "name": "Check ACME record",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        850,
+        175
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f6712993-c272-4a4a-b005-da636f112329",
+              "name": "client",
+              "value": "={{ $json.values[0][1] }}",
+              "type": "string"
+            },
+            {
+              "id": "9d3c7075-092c-4af0-8a82-84462f4a5f64",
+              "name": "tracker",
+              "value": "={{ Number($json.values[0][2]) }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "0a59090b-fe6e-4deb-b59c-94163bcdd9af",
+      "name": "Attach tracker",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1510,
+        15
+      ],
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      }
+    },
+    {
+      "id": "113c6320-05e2-4a60-8b3d-8447acfc1013",
+      "name": "Counts match?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1720,
+        15
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ef4ee1d7-2151-46f9-abb4-f70b869ba337",
+              "leftValue": "={{ $json.client === \"ACME\" && $json.category === \"onboarding\" && $json.count > 0 && !$json.ambiguous_count && $json.count === $json.tracker }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "b758fba7-b7ca-46bd-9214-b36e516bbcfd",
+      "name": "Ready for intake",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1960,
+        -130
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b39cba29-84ce-4939-b304-9320b9893f0d",
+              "name": "case_id",
+              "value": "={{ $('Remove repeats').item.json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "d55b21e4-0c03-400e-acc7-49f78b51bb67",
+              "name": "client",
+              "value": "={{ $json.client }}",
+              "type": "string"
+            },
+            {
+              "id": "59ee73d3-20e6-4eec-8061-96ac01432a42",
+              "name": "reported",
+              "value": "={{ $json.count }}",
+              "type": "number"
+            },
+            {
+              "id": "a6af9911-8323-43fd-94a9-a908f94acf04",
+              "name": "tracker",
+              "value": "={{ $json.tracker }}",
+              "type": "number"
+            },
+            {
+              "id": "1fe85fae-b42c-4208-bed6-88bf5ad9a025",
+              "name": "status",
+              "value": "READY",
+              "type": "string"
+            },
+            {
+              "id": "e2b7741d-479f-46ea-95ab-02f9c83eb064",
+              "name": "owner",
+              "value": "Onboarding",
+              "type": "string"
+            },
+            {
+              "id": "6dc72668-7c20-4fdc-8ad1-45f80e498e95",
+              "name": "next",
+              "value": "Review the intake checklist.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "6b9a90c1-eafa-4d91-9c6b-4abe337e4198",
+      "name": "Hold for review",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1960,
+        175
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1cf08a05-21a7-4442-88bc-e76d69eb5de8",
+              "name": "case_id",
+              "value": "={{ $('Remove repeats').item.json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "be43a441-54bb-471d-b429-0e48557817ad",
+              "name": "client",
+              "value": "={{ $json.client }}",
+              "type": "string"
+            },
+            {
+              "id": "fab1f13e-68db-4533-bea4-d1b676d406aa",
+              "name": "reported",
+              "value": "={{ $json.count }}",
+              "type": "number"
+            },
+            {
+              "id": "41ec4704-d6eb-4f39-85ea-6e6b43fe3f4f",
+              "name": "tracker",
+              "value": "={{ $json.tracker }}",
+              "type": "number"
+            },
+            {
+              "id": "291f6a49-7998-46a8-b929-a88a64ac6a0c",
+              "name": "status",
+              "value": "HOLD",
+              "type": "string"
+            },
+            {
+              "id": "bdd44152-fc27-4add-b398-5f7dd2a3fc8c",
+              "name": "owner",
+              "value": "Operations",
+              "type": "string"
+            },
+            {
+              "id": "fc952418-3f71-40f3-9c96-9ea5e4b458af",
+              "name": "next",
+              "value": "Confirm the headcount. Keep the tracker unchanged.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "d50ee552-e120-4736-abde-346ea76f0f01",
+      "name": "Combine decisions",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        2185,
+        15
+      ],
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 2
+      }
+    },
+    {
+      "id": "f2c4eea1-6dec-428c-aefe-7443d5e9ddeb",
+      "name": "Download case log",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        2400,
+        15
+      ],
+      "parameters": {
+        "operation": "csv",
+        "binaryPropertyName": "data",
+        "options": {
+          "fileName": "relay-decisions.csv",
+          "headerRow": true
+        }
+      }
+    },
+    {
+      "id": "e6e76d4e-a528-41ca-88e5-fb40f4b5d721",
+      "name": "Read 15",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        145,
+        -350
+      ],
+      "parameters": {
+        "content": "## 01    Inbox\nRead one synthetic message. Apply an exact content check. The original event is replayed once to test deduplication.",
+        "width": 845,
+        "height": 135,
+        "color": 4
+      }
+    },
+    {
+      "id": "c2753af4-5455-427e-be67-35b98de3a3d4",
+      "name": "Read 16",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1030,
+        -350
+      ],
+      "parameters": {
+        "content": "## 02    Local AI\nMiniLM reads two unique requests on the laptop. The second branch supplies the approved headcount.",
+        "width": 675,
+        "height": 135,
+        "color": 5
+      }
+    },
+    {
+      "id": "b5b400e3-d756-4153-af0a-0bc6bd2ca97c",
+      "name": "Read 17",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1745,
+        -350
+      ],
+      "parameters": {
+        "content": "## 03    Decision\nFollow both paths. Compare a match with a hold, then download the two-row CSV. No email or Slack message is sent.",
+        "width": 805,
+        "height": 135,
+        "color": 6
+      }
+    },
+    {
+      "id": "487dfb62-1e1c-4cbd-9830-4f1bc1e2c69e",
+      "name": "Read 18",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        385,
+        385
+      ],
+      "parameters": {
+        "content": "### Reference data\nThe simulated tracker stays at 24. Only the comparison reads this total.",
+        "width": 760,
+        "height": 128,
+        "color": 7
+      }
+    }
+  ],
+  "connections": {
+    "Compare two requests": {
+      "main": [
+        [
+          {
+            "node": "Load the correction",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Load synthetic tracker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load the correction": {
+      "main": [
+        [
+          {
+            "node": "Only the agreed sample",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only the agreed sample": {
+      "main": [
+        [
+          {
+            "node": "Original plus correction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Original plus correction": {
+      "main": [
+        [
+          {
+            "node": "Separate events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separate events": {
+      "main": [
+        [
+          {
+            "node": "Remove repeats",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove repeats": {
+      "main": [
+        [
+          {
+            "node": "Read intent locally",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load synthetic tracker": {
+      "main": [
+        [
+          {
+            "node": "Check ACME record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read intent locally": {
+      "main": [
+        [
+          {
+            "node": "Attach tracker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check ACME record": {
+      "main": [
+        [
+          {
+            "node": "Attach tracker",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Attach tracker": {
+      "main": [
+        [
+          {
+            "node": "Counts match?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Counts match?": {
+      "main": [
+        [
+          {
+            "node": "Ready for intake",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Hold for review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ready for intake": {
+      "main": [
+        [
+          {
+            "node": "Combine decisions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hold for review": {
+      "main": [
+        [
+          {
+            "node": "Combine decisions",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Combine decisions": {
+      "main": [
+        [
+          {
+            "node": "Download case log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false
+  },
+  "pinData": {},
+  "versionId": "6c7135b8-8311-4e72-a82b-24e9ba8b8b40"
+}

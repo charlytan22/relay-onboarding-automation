@@ -1,0 +1,273 @@
+{
+  "type": "n8n execution using synthetic data",
+  "runtime": "n8n 2.50.15 / QuickJS · MiniLM-L6-v2 int8",
+  "checks": {
+    "inbox": true,
+    "roster": true,
+    "follow_up": true,
+    "knowledge": true,
+    "reporting": true
+  },
+  "brief": "Operations • 18 Dec 2026 • Synthetic run\n12 events, 11 unique requests, 1 duplicate. 0 new rows on replay.\n7 cases need manual review. Payroll has 1 additional case(s) for a specialist.\nAcme: HOLD. 27 active people versus 24 on record.\n1 overdue task(s). 1 task(s) need an owner or date.\nNext: Confirm the headcount before onboarding.",
+  "cases": [
+    {
+      "message_id": "m01",
+      "thread_id": "t1",
+      "client_id": "ACME",
+      "category": "onboarding",
+      "reported_count": 24,
+      "expected_count": 24,
+      "reason": "ready",
+      "queue": "onboarding",
+      "similarity": 0.7135,
+      "decision": "semantic"
+    },
+    {
+      "message_id": "m02",
+      "thread_id": "t1",
+      "client_id": "ACME",
+      "category": "onboarding",
+      "reported_count": 27,
+      "expected_count": 24,
+      "reason": "count_mismatch",
+      "queue": "review",
+      "similarity": 0.5573,
+      "decision": "semantic"
+    },
+    {
+      "message_id": "m03",
+      "thread_id": "t2",
+      "client_id": "ACME",
+      "category": "onboarding",
+      "reported_count": null,
+      "expected_count": 24,
+      "reason": "missing_count",
+      "queue": "review",
+      "similarity": 0.6653,
+      "decision": "semantic"
+    },
+    {
+      "message_id": "m04",
+      "thread_id": "t3",
+      "client_id": "ACME",
+      "category": "payroll",
+      "reported_count": null,
+      "expected_count": 24,
+      "reason": "payroll_review",
+      "queue": "payroll",
+      "similarity": 0.6478,
+      "decision": "semantic"
+    },
+    {
+      "message_id": "m05",
+      "thread_id": "t4",
+      "client_id": "ACME",
+      "category": "benefits",
+      "reported_count": null,
+      "expected_count": 24,
+      "reason": "ready",
+      "queue": "benefits",
+      "similarity": 0.9479,
+      "decision": "semantic"
+    },
+    {
+      "message_id": "m06",
+      "thread_id": "t5",
+      "client_id": "",
+      "category": "onboarding",
+      "reported_count": 24,
+      "expected_count": null,
+      "reason": "unknown_sender",
+      "queue": "review",
+      "similarity": 0.6005,
+      "decision": "semantic"
+    },
+    {
+      "message_id": "m07",
+      "thread_id": "t6",
+      "client_id": "ACME",
+      "category": "multiple",
+      "reported_count": null,
+      "expected_count": 24,
+      "reason": "multiple",
+      "queue": "review",
+      "similarity": 0.4656,
+      "decision": "multiple topics"
+    },
+    {
+      "message_id": "m08",
+      "thread_id": "t7",
+      "client_id": "ACME",
+      "category": "unsafe",
+      "reported_count": null,
+      "expected_count": 24,
+      "reason": "unsafe",
+      "queue": "review",
+      "similarity": 0.599,
+      "decision": "safety override"
+    },
+    {
+      "message_id": "m09",
+      "thread_id": "t8",
+      "client_id": "ACME",
+      "category": "other",
+      "reported_count": null,
+      "expected_count": 24,
+      "reason": "unclear",
+      "queue": "review",
+      "similarity": 0.3173,
+      "decision": "uncertain"
+    },
+    {
+      "message_id": "m10",
+      "thread_id": "t9",
+      "client_id": "ACME",
+      "category": "onboarding",
+      "reported_count": null,
+      "expected_count": 24,
+      "reason": "ambiguous_count",
+      "queue": "review",
+      "similarity": 0.5665,
+      "decision": "semantic"
+    },
+    {
+      "message_id": "m11",
+      "thread_id": "t10",
+      "client_id": "BIRCH",
+      "category": "onboarding",
+      "reported_count": 24,
+      "expected_count": 24,
+      "reason": "ready",
+      "queue": "onboarding",
+      "similarity": 0.6417,
+      "decision": "semantic"
+    }
+  ],
+  "notifications": [
+    "m01 | ACME | onboarding | ready | Reported 24 | Tracker 24",
+    "m02 | ACME | review | count_mismatch | Reported 27 | Tracker 24",
+    "m03 | ACME | review | missing_count | Reported ? | Tracker 24",
+    "m04 | ACME | payroll | payroll_review",
+    "m05 | ACME | benefits | ready",
+    "m06 | Unmatched | review | unknown_sender | Reported 24 | Tracker ?",
+    "m07 | ACME | review | multiple",
+    "m08 | ACME | review | unsafe",
+    "m09 | ACME | review | unclear",
+    "m10 | ACME | review | ambiguous_count | Reported ? | Tracker 24",
+    "m11 | BIRCH | onboarding | ready | Reported 24 | Tracker 24"
+  ],
+  "report": {
+    "result": "PASS",
+    "checks": {
+      "inbox": true,
+      "roster": true,
+      "follow_up": true,
+      "knowledge": true,
+      "reporting": true
+    },
+    "events": 12,
+    "unique": 11,
+    "duplicates": 1,
+    "extra_rows_on_replay": 0,
+    "queues": {
+      "onboarding": 2,
+      "review": 7,
+      "payroll": 1,
+      "benefits": 1
+    },
+    "roster": {
+      "client": "ACME",
+      "case_id": "m02",
+      "status": "HOLD",
+      "active": 27,
+      "reported": 27,
+      "tracker": 24,
+      "delta": 3,
+      "blockers": [
+        "roster differs from tracker"
+      ],
+      "draft": "Please confirm the roster before we proceed. We counted 27 active people. Our tracker lists 24. Please review the discrepancy using your secure onboarding channel.",
+      "delivery": "internal draft only"
+    },
+    "actions": [
+      {
+        "owner": "Priya",
+        "task": "confirm the three additions with the client",
+        "due": "2026-12-17",
+        "state": "OVERDUE",
+        "source": "meeting.txt:2"
+      },
+      {
+        "owner": "Noah",
+        "task": "verify the enrollment checklist",
+        "due": "2026-12-20",
+        "state": "OPEN",
+        "source": "meeting.txt:3"
+      },
+      {
+        "owner": null,
+        "task": "assign a second reviewer",
+        "due": null,
+        "state": "NEEDS_OWNER_OR_DATE",
+        "source": "meeting.txt:4"
+      }
+    ],
+    "overdue": 1,
+    "unassigned": 1,
+    "answers": [
+      {
+        "question": "Why is Acme onboarding on hold?",
+        "client_id": "ACME",
+        "eligible": 4,
+        "excluded": 0,
+        "answer": "Acme onboarding status is HOLD. The roster has 27 active employees and the correction reports 27. The tracker lists 24. Reasons: roster differs from tracker.",
+        "citation": "roster.csv + m02",
+        "score": 0.8119
+      },
+      {
+        "question": "Who will verify the enrollment checklist?",
+        "client_id": "ACME",
+        "eligible": 4,
+        "excluded": 0,
+        "answer": "Noah — verify the enrollment checklist. Due 2026-12-20.",
+        "citation": "meeting.txt:3",
+        "score": 0.6781
+      },
+      {
+        "question": "What is the office Wi-Fi password?",
+        "client_id": "ACME",
+        "eligible": 4,
+        "excluded": 0,
+        "answer": "Insufficient evidence. Ask the case owner.",
+        "citation": null,
+        "score": 0.1732
+      },
+      {
+        "question": "Is the Birch setup blocked?",
+        "client_id": "BIRCH",
+        "eligible": 1,
+        "excluded": 0,
+        "answer": "Birch setup is not blocked. The next step is an onboarding review.",
+        "citation": "birch-intake.txt",
+        "score": 0.8497
+      },
+      {
+        "question": "Why is Acme onboarding on hold?",
+        "client_id": "BIRCH",
+        "eligible": 0,
+        "excluded": 0,
+        "answer": "Insufficient evidence. Ask the case owner.",
+        "citation": null,
+        "score": null
+      }
+    ],
+    "failures": []
+  },
+  "connector_simulation": {
+    "runs_per_workflow": 2,
+    "rows": 1,
+    "posts": 1,
+    "mode": "Local HTTP test doubles",
+    "delivery_state": "notified"
+  }
+}

@@ -1,0 +1,400 @@
+{
+  "id": "RelayMockSlack01",
+  "name": "Relay QA • Slack contract",
+  "nodes": [
+    {
+      "id": "6ed09f63-4db1-4de1-8ff2-2f54383f40ea",
+      "name": "Review one preview",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "44985c44-b7fb-425b-9463-815d4c799acd",
+      "name": "Delivery settings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        230,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const settings = {\n  spreadsheetId: 'mock_sheet_0000000001',\n  channel: 'C0000000001',\n  allowSend: true,\n};\nif (!/^[A-Za-z0-9_-]{20,120}$/.test(settings.spreadsheetId))\n  throw Error('Use only the Relay sandbox spreadsheet');\nreturn [{ json: settings }];"
+      }
+    },
+    {
+      "id": "bbe2d142-971e-4908-8bae-5dc9e7b33f4a",
+      "name": "Read one sandbox ledger",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        455,
+        0
+      ],
+      "parameters": {
+        "url": "=http://127.0.0.1:5696/v4/spreadsheets/{{ $('Delivery settings').first().json.spreadsheetId }}/values/Cases!A1:L",
+        "method": "GET",
+        "options": {
+          "timeout": 20000
+        }
+      }
+    },
+    {
+      "id": "f1e51552-3225-4b73-9a42-cbfee6379b54",
+      "name": "Build redacted preview",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const rows = $input.first().json.values || [];\nif (\n  JSON.stringify(rows[0]) !==\n  JSON.stringify([\n    'message_id',\n    'thread_id',\n    'client_id',\n    'category',\n    'reported_count',\n    'expected_count',\n    'reason',\n    'queue',\n    'status',\n    'received_at',\n    'notified_at',\n    'slack_preview',\n  ])\n)\n  throw Error('Unrecognized workbook');\nconst matches = rows.map((r, i) => ({ r, i })).filter(({ r }) => r[0] === 'm02');\nif (matches.length !== 1) throw Error('Expected one synthetic ACME row');\nconst { r, i } = matches[0];\n// Never post user-entered cell text. Rebuild from allowed fields only.\nif (\n  r[1] !== 't1' ||\n  r[2] !== 'ACME' ||\n  r[3] !== 'onboarding' ||\n  Number(r[4]) !== 27 ||\n  Number(r[5]) !== 24 ||\n  r[6] !== 'count_mismatch' ||\n  r[7] !== 'review'\n)\n  throw Error('Unexpected case. Inspect it manually.');\nif (r[8] !== 'preview') return [];\nconst conf = $('Delivery settings').first().json;\nreturn [\n  {\n    json: {\n      row: i + 1,\n      channel: conf.channel,\n      approved: conf.allowSend === true,\n      text: 'Relay demo | m02 | ACME | Review required. Onboarding held. Reported 27, tracker 24. Verify the three additions.',\n    },\n  },\n];"
+      }
+    },
+    {
+      "id": "4e260e6d-c628-4e2a-8e08-edc7462248dc",
+      "name": "Approved alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        955,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const p = $input.first().json;\nif (!p.approved) return [];\nif (!/^[CG][A-Z0-9]{8,15}$/.test(p.channel)) throw Error('Use the private test channel ID');\nreturn [{ json: p }];"
+      }
+    },
+    {
+      "id": "225dd4b8-5285-4dbc-8745-01d6c0016395",
+      "name": "Claim the pending row",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1210,
+        0
+      ],
+      "parameters": {
+        "url": "=http://127.0.0.1:5696/v4/spreadsheets/{{ $('Delivery settings').first().json.spreadsheetId }}/values/Cases!I{{ $json.row }}?valueInputOption=RAW",
+        "method": "PUT",
+        "options": {
+          "timeout": 20000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({values:[['posting']]}) }}"
+      }
+    },
+    {
+      "id": "d2831993-0516-413a-acb0-cb7d65fd16a4",
+      "name": "Verify reservation",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1450,
+        0
+      ],
+      "parameters": {
+        "jsCode": "if ($input.first().json.updatedCells !== 1) throw Error('Delivery not reserved');\nreturn [{ json: $('Approved alert').first().json }];"
+      }
+    },
+    {
+      "id": "3dd7b6f3-c27f-4bd3-97df-884357617857",
+      "name": "Post one approved alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1450,
+        440
+      ],
+      "parameters": {
+        "url": "http://127.0.0.1:5696/api/chat.postMessage",
+        "method": "POST",
+        "options": {
+          "timeout": 20000,
+          "batching": {
+            "batch": {
+              "batchSize": 2,
+              "batchInterval": 120
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({text:$json.text,channel:$json.channel,mrkdwn:false,unfurl_links:false,unfurl_media:false}) }}"
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "fd35cb43-4264-4ea7-b522-1248ec891e81",
+      "name": "Classify delivery receipt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        440
+      ],
+      "parameters": {
+        "jsCode": "const response = $input.first().json,\n  req = $('Approved alert').first().json;\nconst ok =\n  response.ok === true && response.channel === req.channel && typeof response.ts === 'string';\nconst status = ok ? 'notified' : response.ok === false ? 'pending_retry' : 'check_delivery';\nreturn [{ json: { status, row: req.row, stamp: ok ? new Date().toISOString() : '' } }];"
+      }
+    },
+    {
+      "id": "689daf1c-f7ce-4971-8386-8fcce58c5615",
+      "name": "Recheck case before update",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        950,
+        440
+      ],
+      "parameters": {
+        "url": "=http://127.0.0.1:5696/v4/spreadsheets/{{ $('Delivery settings').first().json.spreadsheetId }}/values/Cases!A{{ $json.row }}:K{{ $json.row }}",
+        "method": "GET",
+        "options": {
+          "timeout": 20000
+        }
+      }
+    },
+    {
+      "id": "871ca2a2-b521-4e7c-89d3-55ee4cc744cf",
+      "name": "Confirm row identity",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        440
+      ],
+      "parameters": {
+        "jsCode": "const m = $input.first().json.values?.[0];\nif (!m || m[0] !== 'm02' || m[2] !== 'ACME' || m[8] !== 'posting')\n  throw Error('Sheet changed during delivery. Reconcile the alert before retrying.');\nconst r = $('Classify delivery receipt').first().json;\nreturn [{ json: { ...r, received: m[9] || '' } }];"
+      }
+    },
+    {
+      "id": "661c2d58-df85-45f8-99f5-02bddede09eb",
+      "name": "Save delivery outcome",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        455,
+        440
+      ],
+      "parameters": {
+        "url": "=http://127.0.0.1:5696/v4/spreadsheets/{{ $('Delivery settings').first().json.spreadsheetId }}/values/Cases!I{{ $json.row }}:K{{ $json.row }}?valueInputOption=RAW",
+        "method": "PUT",
+        "options": {
+          "timeout": 20000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({values:[[$json.status,$json.received,$json.stamp]]}) }}"
+      }
+    },
+    {
+      "id": "79b3c424-60aa-4af2-b487-871ae06930e7",
+      "name": "Review receipt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        230,
+        440
+      ],
+      "parameters": {
+        "jsCode": "const status = $('Classify delivery receipt').first().json.status;\nif ($input.first().json.updatedRows !== 1 || status !== 'notified')\n  throw Error('Manual review required: ' + status);\nreturn [{ json: { result: 'CONFIRMED', case: 'm02', status } }];"
+      }
+    },
+    {
+      "id": "355a510f-2614-4574-a853-8f2cf71a4e3d",
+      "name": "Read 13",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        -240
+      ],
+      "parameters": {
+        "content": "## Slack delivery   /   Off by default\nSelect the test Sheets and Slack credentials. Use only a private channel approved for the fixed synthetic message. Inspect Build redacted preview before enabling allowSend.",
+        "width": 845,
+        "height": 175,
+        "color": 4
+      }
+    },
+    {
+      "id": "e678dc05-ace3-4ecc-9bbd-75bb21230dc9",
+      "name": "Read 14",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        865,
+        -240
+      ],
+      "parameters": {
+        "content": "## One manual run at a time\nThe first write reserves m02. A case marked posting, check_delivery or notified is never automatically resent. Do not reorder rows during delivery.",
+        "width": 775,
+        "height": 175,
+        "color": 3
+      }
+    },
+    {
+      "id": "c9cd1b13-a0d1-416d-b1ff-b569a720bc29",
+      "name": "Read 15",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        260,
+        215
+      ],
+      "parameters": {
+        "content": "## Review before retry   ←\nA confirmed rejection is pending_retry. A timeout is check_delivery. Check the private channel before resetting a failed test row to preview. No automatic retry on ambiguous delivery.",
+        "width": 1340,
+        "height": 145,
+        "color": 5
+      }
+    }
+  ],
+  "connections": {
+    "Review one preview": {
+      "main": [
+        [
+          {
+            "node": "Delivery settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delivery settings": {
+      "main": [
+        [
+          {
+            "node": "Read one sandbox ledger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read one sandbox ledger": {
+      "main": [
+        [
+          {
+            "node": "Build redacted preview",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build redacted preview": {
+      "main": [
+        [
+          {
+            "node": "Approved alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved alert": {
+      "main": [
+        [
+          {
+            "node": "Claim the pending row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim the pending row": {
+      "main": [
+        [
+          {
+            "node": "Verify reservation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify reservation": {
+      "main": [
+        [
+          {
+            "node": "Post one approved alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post one approved alert": {
+      "main": [
+        [
+          {
+            "node": "Classify delivery receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify delivery receipt": {
+      "main": [
+        [
+          {
+            "node": "Recheck case before update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recheck case before update": {
+      "main": [
+        [
+          {
+            "node": "Confirm row identity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirm row identity": {
+      "main": [
+        [
+          {
+            "node": "Save delivery outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save delivery outcome": {
+      "main": [
+        [
+          {
+            "node": "Review receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false
+  },
+  "pinData": {},
+  "versionId": "4f3a1069-5763-4697-b4d2-75ae14f3bd18"
+}
