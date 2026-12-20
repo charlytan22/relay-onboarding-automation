@@ -4,7 +4,7 @@ A client asked to onboard **24 people**. The same email arrived twice, then a co
 
 Relay kept the correction, skipped the duplicate, and gave Operations a case to review. The approved headcount stayed at 24.
 
-[Read the one-page case study](docs/Relay-Case-Study.pdf) · [See the exported decisions](evidence/relay-decisions.csv)
+**[Open the interactive demo](https://charlytan22.github.io/relay-onboarding-automation/)** · [Read the one-page case study](docs/Relay-Case-Study.pdf) · [See the exported decisions](evidence/relay-decisions.csv)
 
 The demo replays recorded results in your browser. All people and client records are fictional. No login or API key is required.
 
